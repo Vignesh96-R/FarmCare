@@ -104,21 +104,21 @@ class PlantDiseaseClassifier(private val context: Context) {
             Log.e(TAG, "Error loading labels: ${e.message}")
             // Fallback to hardcoded labels if file loading fails
             labels = listOf(
-                "Pepper__bell___Bacterial_spot",
-                "Pepper__bell___healthy",
-                "Potato___Early_blight",
-                "Potato___Late_blight",
-                "Potato___healthy",
-                "Tomato_Bacterial_spot",
-                "Tomato_Early_blight",
-                "Tomato_Late_blight",
-                "Tomato_Leaf_Mold",
-                "Tomato_Septoria_leaf_spot",
-                "Tomato_Spider_mites_Two_spotted_spider_mite",
-                "Tomato__Target_Spot",
-                "Tomato__Tomato_YellowLeaf__Curl_Virus",
-                "Tomato__Tomato_mosaic_virus",
-                "Tomato_healthy"
+                "Pepper bell Bacterial_spot",
+                "Pepper bell healthy",
+                "Potato Early_blight",
+                "Potato Late_blight",
+                "Potato healthy",
+                "Tomato Bacterial spot",
+                "Tomato Early blight",
+                "Tomato Late blight",
+                "Tomato Leaf Mold",
+                "Tomato Septoria leaf spot",
+                "Tomato Spider mites Two spotted spider mite",
+                "Tomato Target Spot",
+                "Tomato Tomato YellowLeaf Curl_Virus",
+                "Tomato Tomato mosaic virus",
+                "Tomato healthy"
             )
             Log.d(TAG, "Using fallback labels: ${labels.size}")
         }
