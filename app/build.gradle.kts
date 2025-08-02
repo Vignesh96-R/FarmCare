@@ -51,10 +51,10 @@ dependencies {
     implementation(libs.androidx.material3)
     
     // TensorFlow Lite dependencies
-    implementation("org.tensorflow:tensorflow-lite:2.14.0")
+    implementation("org.tensorflow:tensorflow-lite:2.13.0")
     implementation("org.tensorflow:tensorflow-lite-support:0.4.4")
     implementation("org.tensorflow:tensorflow-lite-metadata:0.4.4")
-    implementation("org.tensorflow:tensorflow-lite-gpu:2.14.0")
+    implementation("org.tensorflow:tensorflow-lite-gpu:2.13.0")
     
     // Camera dependencies
     implementation("androidx.camera:camera-core:1.3.1")

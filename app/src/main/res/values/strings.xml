@@ -1,3 +1,13 @@
 <resources>
-    <string name="app_name">My Application</string>
+    <string name="app_name">Plant Disease Detector</string>
+    <string name="camera_permission_required">Camera permission is required to detect plant diseases</string>
+    <string name="grant_camera_permission">Grant Camera Permission</string>
+    <string name="plant_disease_detection">Plant Disease Detection</string>
+    <string name="disease_label">Disease:</string>
+    <string name="confidence_label">Confidence:</string>
+    <string name="top_predictions">Top Predictions:</string>
+    <string name="processing">Processing...</string>
+    <string name="test_model">Test Model</string>
+    <string name="test_successful">Test successful!</string>
+    <string name="test_failed">Test failed:</string>
 </resources>
