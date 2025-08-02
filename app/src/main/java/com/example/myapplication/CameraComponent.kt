@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.net.Uri
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import java.io.IOException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -40,6 +42,26 @@ fun CameraComponent(
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         viewModel.setCameraPermissionGranted(isGranted)
+    }
+    
+    val galleryLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let { selectedUri ->
+            try {
+                val inputStream = context.contentResolver.openInputStream(selectedUri)
+                val bitmap = BitmapFactory.decodeStream(inputStream)
+                inputStream?.close()
+                
+                if (bitmap != null) {
+                    viewModel.classifyImage(bitmap)
+                } else {
+                    viewModel.setError("Failed to load image from gallery")
+                }
+            } catch (e: IOException) {
+                viewModel.setError("Error loading image: ${e.message}")
+            }
+        }
     }
     
     LaunchedEffect(Unit) {
@@ -94,27 +116,13 @@ fun CameraComponent(
                                 .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
                                 .build()
                             
-                            val imageAnalyzer = ImageAnalysis.Builder()
-                                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                                .build()
-                                .also { analysis ->
-                                    analysis.setAnalyzer(cameraExecutor!!) { imageProxy ->
-                                        val bitmap = imageProxyToBitmap(imageProxy)
-                                        if (bitmap != null) {
-                                            viewModel.classifyImage(bitmap)
-                                        }
-                                        imageProxy.close()
-                                    }
-                                }
-                            
                             try {
                                 cameraProvider.unbindAll()
                                 cameraProvider.bindToLifecycle(
                                     lifecycleOwner,
                                     CameraSelector.DEFAULT_BACK_CAMERA,
                                     preview,
-                                    imageCapture,
-                                    imageAnalyzer
+                                    imageCapture
                                 )
                                 preview.setSurfaceProvider(previewView.surfaceProvider)
                             } catch (e: Exception) {
@@ -129,6 +137,56 @@ fun CameraComponent(
                     CircularProgressIndicator(
                         modifier = Modifier.align(Alignment.Center)
                     )
+                }
+            }
+            
+            // Control Buttons
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                Button(
+                    onClick = {
+                        imageCapture?.let { capture ->
+                            capture.takePicture(
+                                ContextCompat.getMainExecutor(context),
+                                object : ImageCapture.OnImageCapturedCallback() {
+                                    override fun onCaptureSuccess(image: ImageProxy) {
+                                        val bitmap = imageProxyToBitmap(image)
+                                        if (bitmap != null) {
+                                            viewModel.classifyImage(bitmap)
+                                        } else {
+                                            viewModel.setError("Failed to capture image")
+                                        }
+                                        image.close()
+                                    }
+                                    
+                                    override fun onError(exception: ImageCaptureException) {
+                                        viewModel.setError("Failed to capture image: ${exception.message}")
+                                    }
+                                }
+                            )
+                        }
+                    },
+                    enabled = !uiState.isProcessing
+                ) {
+                    Text("Capture")
+                }
+                
+                Button(
+                    onClick = { galleryLauncher.launch("image/*") },
+                    enabled = !uiState.isProcessing
+                ) {
+                    Text("Upload Image")
+                }
+                
+                Button(
+                    onClick = { viewModel.clearError() },
+                    enabled = uiState.error != null
+                ) {
+                    Text("Clear Error")
                 }
             }
             

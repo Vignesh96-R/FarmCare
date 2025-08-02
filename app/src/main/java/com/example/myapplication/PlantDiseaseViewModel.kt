@@ -60,6 +60,10 @@ class PlantDiseaseViewModel : ViewModel() {
         _uiState.value = _uiState.value.copy(error = null)
     }
     
+    fun setError(error: String) {
+        _uiState.value = _uiState.value.copy(error = error, isProcessing = false)
+    }
+    
     fun setCameraPermissionGranted(granted: Boolean) {
         _uiState.value = _uiState.value.copy(hasCameraPermission = granted)
     }
