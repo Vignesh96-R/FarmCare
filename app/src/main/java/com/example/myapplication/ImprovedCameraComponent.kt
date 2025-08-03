@@ -103,13 +103,13 @@ fun ImprovedCameraComponent(
             cameraExecutor?.shutdown()
         }
     }
-    
+
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize().padding(top=34.dp)
     ) {
         // Header
         HeaderSection()
-        
+
         if (uiState.hasCameraPermission) {
             // Main Content - Wrap in a ScrollableColumn
             Box(
@@ -133,7 +133,7 @@ fun ImprovedCameraComponent(
                             imageCapture = capture
                         }
                     )
-                    
+
                     // Control Buttons
                     ControlButtonsSection(
                         onCapture = {
@@ -150,7 +150,7 @@ fun ImprovedCameraComponent(
                                             }
                                             image.close()
                                         }
-                                        
+
                                         override fun onError(exception: ImageCaptureException) {
                                             viewModel.setError("Failed to capture image: ${exception.message}")
                                         }
@@ -161,7 +161,7 @@ fun ImprovedCameraComponent(
                         onUpload = { galleryLauncher.launch("image/*") },
                         isProcessing = uiState.isProcessing
                     )
-                    
+
                     // Results Section
                     AnimatedVisibility(
                         visible = uiState.classificationResult != null,
@@ -177,7 +177,7 @@ fun ImprovedCameraComponent(
                             )
                         }
                     }
-                    
+
                     // Error Section
                     AnimatedVisibility(
                         visible = uiState.error != null,
@@ -456,39 +456,64 @@ fun DetailedResultCard(
             
             // Top predictions
             if (result.allProbabilities.size > 1) {
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = "Other Possible Diagnoses:",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                result.allProbabilities
+                // Get the current crop type from diseaseInfo
+                val currentCrop = diseaseInfo?.crop?.lowercase() ?: ""
+                
+                // Filter the results first
+                val filteredResults = result.allProbabilities
                     .sortedByDescending { it.second }
-                    .take(3)
-                    .forEach { (label, confidence) ->
-                        if (label != result.label) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 2.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = "• $label",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                                )
-                                Text(
-                                    text = "${(confidence * 100).toInt()}%",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                                )
-                            }
+                    .take(5) // Take more initially to ensure we have enough after filtering
+                    .filter { (label, _) ->
+                        // Skip the current result label
+                        if (label == result.label) {
+                            false
+                        } else {
+                            // Get disease info for this label
+                            val labelDiseaseInfo = DiseaseDatabase.getDiseaseInfo(label)
+                            // Check if this disease is for the same crop
+                            labelDiseaseInfo?.crop?.lowercase() == currentCrop
                         }
                     }
+                    .take(3) // Take at most 3 filtered results
+                
+                // Only show the heading and results if there are filtered results
+                if (filteredResults.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = "Other Possible Diagnoses:",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    
+                    filteredResults.forEach { (label, confidence) ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 2.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "• $label",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                            )
+//                            Text(
+//                                text = "${maxOf('<1', (confidence * 100).toInt())}%",
+//                                style = MaterialTheme.typography.bodySmall,
+//                                fontWeight = FontWeight.Bold,
+//                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+//                            )
+                            Text(
+                                text = if ((confidence * 100).toInt() == 0) "<1%" else "${(confidence * 100).toInt()}%",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                            )
+                        }
+                    }
+                }
             }
         }
     }
