@@ -1,155 +1,120 @@
-# Plant Disease Detection Android App
+# Plant Disease Detection App
 
-This Android application uses TensorFlow Lite to detect plant leaf diseases in real-time using the device camera. The app is designed to work offline and can identify various plant diseases from the PlantVillage dataset.
+A modern Android application that uses TensorFlow Lite to detect plant diseases in three specific crops: **Potato**, **Tomato**, and **Pepper Bell**.
 
-## Features
+## 🌱 Features
 
-- **Real-time Camera Detection**: Uses the device camera to capture and analyze plant leaves
-- **Offline Processing**: All processing is done locally on the device using TensorFlow Lite
-- **Multiple Disease Detection**: Can identify 15 different plant diseases and healthy conditions
-- **Confidence Scoring**: Shows confidence levels for predictions
-- **Modern UI**: Built with Jetpack Compose for a modern, responsive interface
+### Enhanced UI/UX
+- **Modern Material Design 3** interface with smooth animations
+- **Crop-specific icons** (🥔 Potato, 🍅 Tomato, 🌶️ Pepper Bell)
+- **Real-time camera preview** with rounded corners and elevation
+- **Animated result cards** with detailed disease information
+- **Progress indicators** and loading states
+- **Error handling** with dismissible error cards
 
-## Supported Plant Diseases
+### Disease Detection
+- **15 different disease categories** across 3 crops
+- **Detailed disease information** including:
+  - Symptoms description
+  - Cause identification
+  - Prevention methods
+  - Treatment recommendations
+  - Mineral requirements
+  - Severity levels (LOW, MEDIUM, HIGH, CRITICAL)
 
-The app can detect the following conditions:
+### Supported Crops and Diseases
 
-### Pepper Plants
-- Bacterial spot
-- Healthy
+#### 🥔 Potato
+- **Early Blight** - Concentric dark spots on older leaves
+- **Late Blight** - Brown-black leaf spots and tuber rot (CRITICAL)
+- **Healthy** - Vigorous foliage with no discoloration
 
-### Potato Plants
-- Early blight
-- Late blight
-- Healthy
+#### 🍅 Tomato
+- **Bacterial Spot** - Small brown leaf spots and black specks on fruit
+- **Early Blight** - Dark concentric rings on older leaves
+- **Late Blight** - Water-soaked grayish-black lesions (CRITICAL)
+- **Leaf Mold** - Yellow spots with fuzzy mold underneath
+- **Septoria Leaf Spot** - Tiny dark spots with light centers
+- **Spider Mites** - Yellow stippling and webbing on leaves
+- **Target Spot** - Circular lesions with yellow halos
+- **Tomato Yellow Leaf Curl Virus** - Yellowing, curling leaves (CRITICAL)
+- **Tomato Mosaic Virus** - Distorted, mottled leaves
+- **Healthy** - Rich green leaves, uniform fruit growth
 
-### Tomato Plants
-- Bacterial spot
-- Early blight
-- Late blight
-- Leaf Mold
-- Septoria leaf spot
-- Spider mites (Two-spotted spider mite)
-- Target Spot
-- Tomato Yellow Leaf Curl Virus
-- Tomato mosaic virus
-- Healthy
+#### 🌶️ Pepper Bell
+- **Bacterial Spot** - Small, dark, water-soaked lesions
+- **Healthy** - Firm, vibrant fruits and lush green foliage
 
-## Technical Details
+## 🚀 Getting Started
 
-### Model Information
-- **Model Type**: Convolutional Neural Network (CNN)
-- **Framework**: TensorFlow Lite
-- **Input Size**: 224x224 pixels
-- **Output**: 15 classes (diseases + healthy conditions)
-- **Optimization**: XNNPACK enabled for better performance
+### Prerequisites
+- Android Studio Arctic Fox or later
+- Android SDK 24 or higher
+- Kotlin 1.8+
+
+### Installation
+1. Clone the repository
+2. Open the project in Android Studio
+3. Sync Gradle files
+4. Build and run the application
+
+### Usage
+1. **Grant camera permission** when prompted
+2. **Capture an image** using the camera button
+3. **Upload an image** from gallery using the upload button
+4. **View detailed results** including:
+   - Disease name and crop type
+   - Confidence percentage with progress bar
+   - Severity level indicator
+   - Comprehensive disease information
+   - Alternative diagnoses
+
+## 🛠️ Technical Details
 
 ### Architecture
-- **Frontend**: Jetpack Compose
-- **Camera**: CameraX API
-- **ML**: TensorFlow Lite
-- **State Management**: ViewModel with StateFlow
-- **Permissions**: Runtime camera permissions
+- **MVVM Pattern** with ViewModel and StateFlow
+- **Jetpack Compose** for modern UI
+- **CameraX** for camera functionality
+- **TensorFlow Lite** for ML inference
 
-## Setup Instructions
+### Key Components
+- `ImprovedCameraComponent.kt` - Main UI with enhanced design
+- `DiseaseInfo.kt` - Disease database and information
+- `PlantDiseaseClassifier.kt` - ML model inference
+- `PlantDiseaseViewModel.kt` - Business logic and state management
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd MyApplication
-   ```
+### Dependencies
+- **TensorFlow Lite** for machine learning
+- **CameraX** for camera functionality
+- **Jetpack Compose** for UI
+- **Material Design 3** for modern styling
 
-2. **Open in Android Studio**
-   - Open Android Studio
-   - Select "Open an existing Android Studio project"
-   - Navigate to the project directory and select it
+## 📱 Screenshots
 
-3. **Build and Run**
-   - Connect an Android device or start an emulator
-   - Click "Run" in Android Studio
-   - Grant camera permissions when prompted
+The app features:
+- **Clean header** with app title and crop icons
+- **Camera preview** with rounded corners and elevation
+- **Modern buttons** with icons and proper spacing
+- **Detailed result cards** with disease information
+- **Severity indicators** with color coding
+- **Information cards** for symptoms, causes, prevention, treatment, and minerals
 
-## Usage
+## 🔧 Customization
 
-1. **Launch the App**: Open the Plant Disease Detector app
-2. **Grant Permissions**: Allow camera access when prompted
-3. **Point Camera**: Point the camera at a plant leaf
-4. **View Results**: The app will display the detected disease and confidence level
-5. **Real-time Analysis**: The app continuously analyzes the camera feed
+### Adding New Diseases
+1. Update the `DiseaseDatabase` in `DiseaseInfo.kt`
+2. Add corresponding labels to `labels.txt`
+3. Retrain the TensorFlow model if needed
 
-## File Structure
+### UI Customization
+- Modify colors in `DiseaseDatabase.getSeverityColor()`
+- Update crop icons in `DiseaseDatabase.getCropIcon()`
+- Customize card styles in the Compose components
 
-```
-app/src/main/
-├── assets/
-│   ├── plant_disease_model.tflite    # TensorFlow Lite model
-│   └── labels.txt                    # Disease labels
-├── java/com/example/myapplication/
-│   ├── MainActivity.kt               # Main activity
-│   ├── PlantDiseaseClassifier.kt     # ML classifier
-│   ├── PlantDiseaseViewModel.kt      # ViewModel
-│   ├── CameraComponent.kt            # Camera UI
-│   └── TestActivity.kt               # Test activity
-└── res/
-    └── values/
-        └── strings.xml               # App strings
-```
+## 📄 License
 
-## Dependencies
+This project is licensed under the MIT License.
 
-The app uses the following key dependencies:
+## 🤝 Contributing
 
-- **TensorFlow Lite**: `org.tensorflow:tensorflow-lite:2.14.0`
-- **CameraX**: `androidx.camera:camera-core:1.3.1`
-- **Jetpack Compose**: `androidx.compose.material3`
-- **Lifecycle**: `androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0`
-
-## Performance Considerations
-
-- The app uses XNNPACK optimization for better inference speed
-- Image analysis is performed on a background thread
-- The camera preview is optimized for real-time processing
-- Model input is resized to 224x224 for consistent processing
-
-## Troubleshooting
-
-### Common Issues
-
-1. **Camera Permission Denied**
-   - Go to Settings > Apps > Plant Disease Detector > Permissions
-   - Enable Camera permission
-
-2. **Model Loading Error**
-   - Ensure `plant_disease_model.tflite` is in the assets folder
-   - Check that `labels.txt` is present in assets
-
-3. **Poor Detection Accuracy**
-   - Ensure good lighting conditions
-   - Point camera directly at the plant leaf
-   - Keep the leaf centered in the frame
-   - Avoid shadows and reflections
-
-### Testing
-
-Use the TestActivity to verify model loading and basic functionality:
-- Navigate to TestActivity in the app
-- Click "Test Model" to verify TensorFlow Lite integration
-- Check the console logs for detailed error information
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## Acknowledgments
-
-- PlantVillage dataset for training data
-- TensorFlow team for TensorFlow Lite
-- Google for CameraX and Jetpack Compose 
+Contributions are welcome! Please feel free to submit a Pull Request. 

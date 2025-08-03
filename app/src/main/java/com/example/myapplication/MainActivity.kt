@@ -29,5 +29,5 @@ class MainActivity : ComponentActivity() {
 
 @androidx.compose.runtime.Composable
 fun PlantDiseaseDetectionApp() {
-    CameraComponent()
+    ImprovedCameraComponent()
 }
