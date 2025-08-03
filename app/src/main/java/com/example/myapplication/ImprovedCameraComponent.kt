@@ -222,7 +222,7 @@ fun HeaderSection() {
         ) {
             Text(
                 text = "🌱 Plant Disease Detection",
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
